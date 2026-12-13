@@ -55,6 +55,10 @@ def build(stage):
         import portrait
 
         portrait.build()
+        if stage >= 3:
+            import uniform
+
+            uniform.build()
         sh.color_type = "VERTEX"
         sh.light = "FLAT"
         sh.show_object_outline = False

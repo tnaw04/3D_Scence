@@ -145,7 +145,10 @@ class Piece:
             lit -= np.clip((z - 1710) / 24, 0, 0.37)
         if self.name == "Throat":
             lit -= np.clip((z - 1540) / 53, 0, 0.78)
-        bands = np.digitize(lit, [-0.48, 0.095, 0.79])
+        if self.name not in ("Face", "Eyes", "Marks", "Ears", "Lips", "Throat"):
+            lit = np.maximum(lit, 0.98 * (n @ np.array([0.42, 0.74, 0.21])) - 0.59)
+            if self.name == "Tunic":
+                lit -= np.clip((z - 1325) / 140, 0, 0.62)
         pal = np.array([[*map(linear, RAMP.get(c, (c,) * 4))] for c in index])
         rgb = pal[colors, 0].copy()
         for i, edge in enumerate((-0.48, 0.095, 0.79)):
