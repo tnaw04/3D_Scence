@@ -60,11 +60,15 @@ def movie_checks():
     ]:
         check(path, w, n)
         streams = info(path)
-        assert len(streams) == (3 if w == 3840 else 2)
-        assert (
-            streams[1]["codec_name"] == "aac"
-            and abs(float(streams[1]["duration"]) - n / 60) < 0.03
-        )
+        silent_preview = path == "Preview.mp4" and "--silent" in sys.argv
+        if silent_preview:
+            assert len(streams) == 1
+        else:
+            assert len(streams) == (3 if w == 3840 else 2)
+            assert (
+                streams[1]["codec_name"] == "aac"
+                and abs(float(streams[1]["duration"]) - n / 60) < 0.03
+            )
         if w == 3840:
             assert (
                 streams[2]["codec_name"] == "mov_text"
@@ -88,9 +92,8 @@ def movie_checks():
             np.sort(pts),
             np.arange(n) * (int(streams[0]["time_base"].split("/")[1]) / 60),
         )
-        print(
-            "PASS", path, w, n, "frames", streams[0]["duration"], streams[1]["duration"]
-        )
+        audio_duration = "silent" if silent_preview else streams[1]["duration"]
+        print("PASS", path, w, n, "frames", streams[0]["duration"], audio_duration)
 
 
 if __name__ == "__main__":

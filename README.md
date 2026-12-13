@@ -61,6 +61,14 @@ CACHE=hero python src/encode.py 3840 0:561 561:1835 1835:3349 3349:4387 4387:557
 python src/assemble.py ready game full
 ```
 
+Sau khi xuất `Game.mp4` và `Full.mp4`, chạy lệnh sau để kiểm tra cả ba tệp nếu bạn giữ nguyên `Preview.mp4` không tiếng từ GitHub.
+
+```bash
+python src/verify.py --silent
+```
+
+Nếu bạn đã xuất lại `Preview.mp4` có âm thanh, chạy `python src/verify.py`. Cả hai lệnh đều kiểm tra âm thanh AAC của `Game.mp4` và `Full.mp4`.
+
 `Game.mp4` gồm 17.873 khung phim và 15 khung đen, 1920 × 1080, 60 fps, H.264 và AAC. `Full.mp4` gồm 19.957 khung, 3840 × 2160, 60 fps, có phụ đề bật tắt được và đoạn kết trong rừng. Số khung trong mã xuất bắt đầu từ 0, khoảng `a:b` gồm khung a và dừng trước b.
 
 `src/shotlist.py` chứa mốc cắt, `src/motion.py` điều khiển tư thế, `src/direct.py` đặt camera và diễn hoạt. `src/hero_actors.py` và `src/finish.py` tạo nhân vật chi tiết và màu xem trước. `src/hero.py` dựng lại toàn bộ cảnh và ghi tệp `Cinematic.blend`. Chỉ chạy trong bản sao riêng nếu muốn giữ các chỉnh sửa bằng tay.
