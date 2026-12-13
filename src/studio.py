@@ -67,6 +67,10 @@ def build(stage):
         sh.light = "FLAT"
         sh.show_object_outline = False
     compose(scene, 0, stage == 2)
+    if stage == 5:
+        import turntable
+
+        turntable.prepare(scene)
     return scene
 
 
@@ -115,4 +119,12 @@ def proof(scene, stage):
 
 if __name__ == "__main__":
     stage = int(sys.argv[sys.argv.index("--") + 1])
-    proof(build(stage), stage)
+    if stage == 5:
+        import turntable
+
+        if "film" in sys.argv or "quick" in sys.argv:
+            turntable.film(bpy.context.scene, "quick" in sys.argv)
+        else:
+            turntable.save(build(stage))
+    else:
+        proof(build(stage), stage)

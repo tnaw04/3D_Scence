@@ -10,7 +10,7 @@ sys.path.insert(0, str(src))
 level = int(sys.argv[sys.argv.index("--") + 1])
 import studio
 
-scene = studio.build(level)
+scene = bpy.context.scene if "--saved" in sys.argv else studio.build(level)
 meshes = [o for o in scene.objects if o.type == "MESH"]
 assert not any(o.name.startswith("Jogo") for o in scene.objects)
 assert all(o.data.polygons for o in meshes)
@@ -94,3 +94,15 @@ if level >= 4:
         bend("Forearm" + side, "Forearm" + side, 1.171)
         bend("Leg" + side, "Calf" + side, 0.510)
         bend("Middle" + side, "Middle.01" + side, 0.843)
+if level == 5:
+    assert scene.frame_start == 1 and scene.frame_end == 192 and scene.render.fps == 24
+    assert not bpy.utils.blend_paths(absolute=True)
+    assert len([o for o in scene.objects if o.type == "CAMERA"]) == 2
+    for obj in [o for o in scene.objects if o.type == "CAMERA"]:
+        seen = []
+        for f in [1, 49, 97, 145, 193]:
+            scene.frame_set(f)
+            seen.append(obj.matrix_world.translation.copy())
+        assert (seen[0] - seen[4]).length < 0.00005
+        assert all((seen[i + 1] - seen[i]).length > 4 for i in range(4))
+    print("PASS full orbit, two cameras, no dependencies")

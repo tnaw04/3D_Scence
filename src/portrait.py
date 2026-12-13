@@ -544,6 +544,21 @@ def hair():
                 6,
                 (0, -1, 0.12),
             )
+    # The rear crown sweeps outward from a whorl, covering the back of the scalp.
+    for j in range(2):
+        for i in range(12):
+            a = 2.12 + i * 0.18 + j * 0.07
+            ray = V((sin(a), -cos(a), 0))
+            tangent = V((-cos(a), -sin(a), 0))
+            start = V((0, 9, 1724 + j * 27)) + ray * 86
+            mid = start + ray * 55 + V((0, 0, rng.uniform(9, 21)))
+            tip = (
+                start
+                + ray * rng.uniform(39, 62)
+                + tangent * rng.uniform(18, 42)
+                + V((0, 0, rng.uniform(-34, -16) + 12 * j))
+            )
+            lock(start, mid, tip, 21, 14, ray, ("cb636c", "ef958e")[j])
     hair.done()
     lines.done()
 

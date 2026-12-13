@@ -1,5 +1,38 @@
 # Sukuna vs. Jogo · Blender
 
+## Sukuna · Bản duyệt nhân vật 360°
+
+[![Toàn thân và chân dung Sukuna](docs/sukuna/05.jpg)](Sukuna-360.mp4)
+
+[**Xem vòng xoay 8 giây**](Sukuna-360.mp4) · [**Mở phôi Blender**](Sukuna.blend) · [**So sánh trước và sau**](docs/sukuna/compare.jpg)
+
+Tải `Sukuna.blend`, mở bằng Blender 4.5 LTS rồi nhấn **Space**. Khung 1 nhìn chính diện, 49 nhìn bên trái nhân vật, 97 nhìn sau gáy và 145 nhìn bên phải. Hai máy quay đi cùng một vòng trong 192 khung ở 24 fps. Clip đặt toàn thân bên trái và cận mặt bên phải. Nhấn **Numpad 0** để ra khỏi camera và xoay tự do.
+
+Để thử khớp, chọn `Sukuna | Rig`, bật Overlays và chuyển sang Pose Mode. Chọn tất cả xương rồi dùng **Alt + R** để trở về dáng ban đầu. Bộ xương có 52 xương gồm gốc, thân, tay, chân và ba đốt cho mỗi ngón. Màu và bóng đổ được lưu trong thuộc tính `Cel` của lưới. Đèn mới sẽ không tự thay đổi những mảng màu này.
+
+| Mốc | Nội dung đối chiếu |
+| --- | --- |
+| [01 · Bản trước](docs/sukuna/01.jpg) | Dáng đứng, vai và tóc của nhân vật trong cutscene |
+| [02 · Chân dung](docs/sukuna/02.jpg) | Đường hàm, dấu mặt, bốn mắt và các lớp tóc |
+| [03 · Toàn thân](docs/sukuna/03.jpg) | Cổ áo, nếp vải, bàn tay và giày, cùng cỡ máy với 01 |
+| [04 · Thử khớp](docs/sukuna/04.jpg) | Ba tư thế để xem vai, khuỷu, gối và ngón tay |
+| [05 · Phôi đã gắn xương](docs/sukuna/05.jpg) | Hai góc máy của bản xem 360°, đã chỉnh lại vai và tóc sau đầu |
+
+Phôi này được dựng trực tiếp bằng hình học Blender từ các góc nhìn trong video tham chiếu. Tripo đang tắt lúc dựng. Các mảng tóc sau đầu được suy ra. Đây là bản duyệt tạo hình và khớp thân người, chưa có bộ điều khiển nét mặt hay mô phỏng vải. Bản cutscene ở dưới vẫn giữ nhân vật cũ.
+
+### Tạo lại bản duyệt
+
+Chạy từ gốc repo trên Linux, với Blender 4.5 LTS, FFmpeg và `zstd` trong PATH. Nên chạy trong bản sao riêng vì lệnh dựng sẽ ghi lại tệp cùng tên. Đổi số mốc từ 1 đến 4 để xuất từng ảnh đối chiếu. Mốc 5 tạo tệp Blender. Các ảnh tại mỗi commit giữ kết quả tại thời điểm đó.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P src/studio.py -- 3
+blender -b --factory-startup --python-exit-code 1 -P src/studio.py -- 5
+blender -b --factory-startup Sukuna.blend --python-exit-code 1 -P src/test_studio.py -- 5 --saved
+blender -b --factory-startup Sukuna.blend --python-exit-code 1 -P src/studio.py -- 5 film
+```
+
+## Cutscene ban đầu
+
 [![Cảnh tụ lửa ở khung 16.831](docs/cinematic.jpg)](Preview.mp4)
 
 [**Xem thử 11 giây**](Preview.mp4) · [**Mở cảnh chính**](Cinematic.blend) · [**Xem năm bối cảnh**](Boi-canh.blend)
