@@ -1,0 +1,16 @@
+work/
+__pycache__/
+.venv/
+.ruff_cache/
+.superpowers/
+media/*
+!media/English.srt
+*.wav
+*.blend*
+!Cinematic.blend
+!Boi-canh.blend
+*.mp4
+!Preview.mp4
+*.jpg
+!docs/cinematic.jpg
+*.png
