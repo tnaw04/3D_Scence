@@ -14,3 +14,5 @@ media/*
 *.jpg
 !docs/cinematic.jpg
 *.png
+
+!docs/sukuna/*.jpg

@@ -1,0 +1,31 @@
+"""Run in a new background Blender, e.g. -P src/test_studio.py -- 1."""
+
+from pathlib import Path
+import sys
+import bpy
+from mathutils import Vector
+
+src = Path(__file__).resolve().parent
+sys.path.insert(0, str(src))
+level = int(sys.argv[sys.argv.index("--") + 1])
+import studio
+
+scene = studio.build(level)
+meshes = [o for o in scene.objects if o.type == "MESH"]
+assert not any(o.name.startswith("Jogo") for o in scene.objects)
+assert all(o.data.polygons for o in meshes)
+limits = [(m.matrix_world @ Vector(p)).z for m in meshes for p in m.bound_box]
+if level != 2:
+    assert min(limits) > -0.012 and min(limits) < 0.012 and 1.79 < max(limits) < 1.91, (
+        min(limits),
+        max(limits),
+    )
+assert len(studio.ANGLES) == 3 and scene.camera.data.type == "ORTHO"
+print(
+    "PASS studio",
+    level,
+    len(meshes),
+    "meshes",
+    round(min(limits), 3),
+    round(max(limits), 3),
+)
