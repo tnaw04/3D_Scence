@@ -59,6 +59,10 @@ def build(stage):
             import uniform
 
             uniform.build()
+        if stage >= 4:
+            import deform
+
+            deform.bind()
         sh.color_type = "VERTEX"
         sh.light = "FLAT"
         sh.show_object_outline = False
@@ -73,7 +77,15 @@ def proof(scene, stage):
     dest.parent.mkdir(parents=True, exist_ok=True)
     frames = []
     for i, angle in enumerate(ANGLES):
+        if stage == 4:
+            import deform
+
+            deform.pose(scene.objects["Sukuna | Rig"], ("guard", "stride", "reach")[i])
+            angle = (-20, 73, 145)[i]
         compose(scene, angle, stage == 2)
+        if stage == 4:
+            scene.render.resolution_x = 775
+            scene.camera.data.ortho_scale = 2.085
         path = work / f"view{stage}-{i}.png"
         scene.render.filepath = str(path)
         bpy.ops.render.render(write_still=True)

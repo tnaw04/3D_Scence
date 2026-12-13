@@ -52,3 +52,45 @@ if level >= 3:
     assert scene.objects["Cowl"].dimensions.x > 0.285
     assert max(limits) - min(limits) > 1.82
     assert all(len(m.data.materials) > 0 for m in meshes)
+if level >= 4:
+    rig = scene.objects.get("Sukuna | Rig")
+    assert rig is not None and len(rig.data.bones) >= 50
+    for mesh in meshes:
+        assert any(m.type == "ARMATURE" and m.object == rig for m in mesh.modifiers), (
+            mesh.name
+        )
+        assert all(
+            abs(sum(g.weight for g in v.groups) - 1) < 0.0001
+            for v in mesh.data.vertices
+        ), mesh.name
+    from mathutils import Quaternion
+
+    def sample(name, index):
+        bpy.context.view_layer.update()
+        ob = scene.objects[name].evaluated_get(bpy.context.evaluated_depsgraph_get())
+        return ob.matrix_world @ ob.data.vertices[index].co
+
+    def bend(name, key, z):
+        mesh = scene.objects[name]
+        mixed = [
+            v.index
+            for v in mesh.data.vertices
+            if len(v.groups) >= 2 and abs(v.co.z - z) < 0.028
+        ]
+        assert len(mixed) > 8, (name, key)
+        end = min(mesh.data.vertices, key=lambda v: v.co.z).index
+        start = sample(name, end)
+        joint = sample(name, mixed[0])
+        bone = rig.pose.bones[key]
+        old = bone.matrix_basis.copy()
+        bone.rotation_mode = "QUATERNION"
+        bone.rotation_quaternion = Quaternion((1, 0, 0), 0.81)
+        assert (sample(name, end) - start).length > 0.025, key
+        assert (sample(name, mixed[0]) - joint).length > 0.0005, key
+        bone.matrix_basis = old
+        print("PASS bend", key, len(mixed), "blended vertices near joint")
+
+    for side in (".L", ".R"):
+        bend("Forearm" + side, "Forearm" + side, 1.171)
+        bend("Leg" + side, "Calf" + side, 0.510)
+        bend("Middle" + side, "Middle.01" + side, 0.843)
