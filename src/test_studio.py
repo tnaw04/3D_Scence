@@ -29,3 +29,9 @@ print(
     round(min(limits), 3),
     round(max(limits), 3),
 )
+if level >= 2:
+    for name in ("Face", "Marks", "Hair", "Eyes", "Lips"):
+        assert name in scene.objects, name
+    assert len(scene.objects["Face"].data.vertices) > 3000
+    assert max(p.co.z for p in scene.objects["Hair"].data.vertices) > 1.81
+    assert all(m.data.color_attributes.active_color for m in meshes)

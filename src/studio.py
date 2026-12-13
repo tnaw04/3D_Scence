@@ -13,12 +13,12 @@ ANGLES = (0, 55, 161)
 def compose(scene, theta, head=False):
     cam = scene.camera
     a = math.radians(theta)
-    target = Vector((0, 0, 1.681 if head else 0.93))
+    target = Vector((0, 0, 1.663 if head else 0.93))
     cam.location = target + Vector(
         (4 * math.sin(a), -4 * math.cos(a), 0.09 if head else 0.19)
     )
     cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
-    cam.data.ortho_scale = 0.404 if head else 2.046
+    cam.data.ortho_scale = 0.474 if head else 2.046
     scene.render.resolution_x = 720 if head else 620
     scene.render.resolution_y = 960 if head else 1260
     bpy.context.view_layer.update()
@@ -51,6 +51,13 @@ def build(stage):
         import hero_actors
 
         hero_actors.build("Sukuna")
+    if stage >= 2:
+        import portrait
+
+        portrait.build()
+        sh.color_type = "VERTEX"
+        sh.light = "FLAT"
+        sh.show_object_outline = False
     compose(scene, 0, stage == 2)
     return scene
 
