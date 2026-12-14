@@ -1,5 +1,39 @@
 # Sukuna vs. Jogo · Blender
 
+## Sukuna · Phôi xám để duyệt hình thể
+
+[![Cùng một góc nhìn của phôi tỷ lệ, đồng phục và cận mặt](docs/clay/04.jpg)](Sukuna-Clay.mp4)
+
+[**Xem 360° trong 8 giây**](Sukuna-Clay.mp4) · [**Mở phôi xám**](Sukuna-Clay.blend)
+
+Trong Blender 4.5 LTS, chọn **Scene** ở thanh trên cùng để đổi giữa hai phiên bản của phôi. Chọn `01 | Uniform` để xem đồng phục và `02 | Proportions` để xem tỷ lệ trong bộ đồ liền thân đơn giản. Nhấn **Space** cho camera xoay hoặc **Numpad 0** để xem tự do. Các mốc 1, 49, 97 và 145 lần lượt là mặt trước, bên trái nhân vật, sau lưng và bên phải.
+
+| Mốc | Phần cần xem |
+| --- | --- |
+| [01 · Dáng cơ sở](docs/clay/01.jpg) | Độ rộng của vai, vị trí hai tay, chiều dài chân và tiếp đất. Đầu ở bước này chỉ dùng để đo tỷ lệ. |
+| [02 · Đầu và tóc](docs/clay/02.jpg) | Mí mắt, đường hàm, độ nhô của mũi và gốc tóc ở bốn góc. |
+| [03 · Đồng phục](docs/clay/03.jpg) | Độ dày cổ áo và mũ, nếp ở khuỷu, gối và giày. Cỡ máy giữ nguyên như mốc 01. |
+| [04 · Ba góc xem đồng bộ](docs/clay/04.jpg) | Từ trái sang phải là phôi tỷ lệ, đồng phục và chân dung. Ảnh tĩnh dùng Cycles với đèn studio. Clip dùng Workbench ở 24 fps. |
+
+Hai cảnh dùng chung đầu, tóc, bàn tay và máy quay. Chỉnh lưới chung ở một cảnh cũng thay đổi phần đó trong cảnh kia. Bấm biểu tượng con mắt cạnh `02 | Hair` hoặc `03 | Relief` trong Outliner để ẩn tóc hoặc dấu mặt. Nhấn **F12** để kết xuất một góc với ánh sáng studio.
+
+Toàn bộ lưới dùng một vật liệu xám. Tỷ lệ dưới lớp trang phục và các góc khuất sau gáy được ước lượng theo video tham chiếu. Đây là bản dựng khối tĩnh để duyệt trước khi làm lưới biến dạng và diễn hoạt. Chỉ camera và đèn đi theo vòng xoay. Phôi màu và phim trước đó được giữ riêng.
+
+<details>
+<summary>Dựng lại phôi và kiểm tra bản lưu</summary>
+
+Từ gốc một bản sao sạch của repo, dùng Blender 4.5 LTS, FFmpeg và zstd. Lệnh dựng sẽ ghi lại các tệp cùng tên. Thay số 1 bằng 2 hoặc 3 để xuất các ảnh trung gian khác.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P src/clay.py -- 1
+blender -b --factory-startup --python-exit-code 1 -P src/clay.py -- 4
+blender -b --factory-startup Sukuna-Clay.blend --python-exit-code 1 -P src/test_clay.py -- 4 --saved
+blender -b --factory-startup Sukuna-Clay.blend --python-exit-code 1 -P src/clay.py -- 4 film
+blender -b --factory-startup Sukuna-Clay.blend --python-exit-code 1 -P src/clay.py -- 4 poster
+```
+
+</details>
+
 ## Sukuna · Bản duyệt nhân vật 360°
 
 [![Toàn thân và chân dung Sukuna](docs/sukuna/05.jpg)](Sukuna-360.mp4)

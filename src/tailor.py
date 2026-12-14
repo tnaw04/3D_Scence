@@ -198,12 +198,35 @@ def collar():
                 for x, y, z in rings[64]
             ]
         )
+    # Close the lining through the inside, returning into the jacket at the hem.
+    for k in range(1, 11):
+        t = k / 11
+        rings.append(
+            [
+                V(
+                    (
+                        x * (0.42 + 0.58 * t * t),
+                        y * (0.42 + 0.58 * t * t),
+                        z - 9 * sin(pi * t) + 29 * (1 - t) ** 3,
+                    )
+                )
+                for x, y, z in rings[0]
+            ]
+        )
     p.shell(rings, None)
+    n = len(rings[0])
+    last = n * (len(rings) - 1)
+    for i in range(n):
+        j = (i + 1) % n
+        p.f.append((last + i, last + j, j, i))
     for a, r in [(-0.37, 2.4), (-0.32, 1.18)]:
         welt(p, [loop(a + 0.115 * i / 64, i / 64, 1.0) for i in range(65)], r)
     for t in [0.36, 0.78]:
         angle = -0.16 + 0.115 * t
-        button(p, loop(angle, t, 3), (sin(angle), -cos(angle), 0.55 * (t - 0.5)), 12)
+        across = loop(angle + 0.04, t) - loop(angle - 0.04, t)
+        along = loop(angle, t + 0.05) - loop(angle, t - 0.05)
+        axis = across.cross(along).normalized()
+        button(p, loop(angle, t) + axis * 0.75, axis, 12)
     p.done()
 
     hood = Form("Hood")

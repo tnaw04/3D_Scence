@@ -104,6 +104,63 @@ if level >= 3:
         points = scene.objects["Boot." + side].data.vertices
         assert abs(min(v.co.z for v in points)) < 0.0001
     assert scene.objects["Cowl"].dimensions.x > 0.3
+    bm = bmesh.new()
+    bm.from_mesh(scene.objects["Cowl"].data)
+    assert not any(e.is_boundary for e in bm.edges), "Collar needs a lining"
+    bm.free()
     assert scene.objects["Jacket"].dimensions.x > 0.41
     print("PASS separate suit, shared head and hands")
+if level >= 4:
+    assert scene.frame_start == 1 and scene.frame_end == 192 and scene.render.fps == 24
+    assert not bpy.utils.blend_paths(absolute=True)
+    assert not bpy.data.libraries and not bpy.data.armatures
+    assert len(bpy.data.materials) == 1
+    assert base.camera == scene.camera
+    assert all(
+        not ob.animation_data and not ob.modifiers
+        for ob in bpy.data.objects
+        if ob.type == "MESH"
+    )
+    for sc in (base, scene):
+        bpy.context.window.scene = sc
+        assert sc.frame_end == 192 and sc.render.fps == 24
+        assert all(
+            x in sc.collection.children
+            for x in ("02 | Hair", "03 | Relief", "04 | Hands")
+        )
+        for cam in (sc.camera, sc.objects["Portrait"]):
+            pos = []
+            for f in (1, 49, 97, 145, 193):
+                sc.frame_set(f)
+                evaluated = cam.evaluated_get(bpy.context.evaluated_depsgraph_get())
+                m = evaluated.matrix_world.copy()
+                pos.append(m)
+                if cam == sc.camera:
+                    for obj in sc.objects:
+                        if obj.type != "MESH":
+                            continue
+                        for bound in obj.bound_box:
+                            p = world_to_camera_view(
+                                sc, evaluated, obj.matrix_world @ Vector(bound)
+                            )
+                            assert 0.01 < p.x < 0.99 and 0.01 < p.y < 0.99, (
+                                obj.name,
+                                f,
+                                p,
+                            )
+            assert (
+                max(
+                    abs(x - y)
+                    for row1, row2 in zip(pos[0], pos[-1])
+                    for x, y in zip(row1, row2)
+                )
+                < 0.00001
+            )
+            assert all(
+                (a.translation - b.translation).length > 4 for a, b in zip(pos, pos[1:])
+            )
+        sc.frame_set(1)
+    print(
+        "PASS static meshes, two synchronized camera views, closed loop, independent file"
+    )
 print("PASS clay", level)

@@ -89,6 +89,10 @@ def build(level):
                 sc.collection.objects.link(obj)
         tailor.dress()
     frame(sc, 0)
+    if level == 4:
+        import clay_review
+
+        clay_review.prepare(sc, shading)
     return sc
 
 
@@ -121,4 +125,16 @@ def sheet(sc, level):
 
 if __name__ == "__main__":
     level = int(sys.argv[sys.argv.index("--") + 1])
-    sheet(build(level), level)
+    if level == 4:
+        import clay_review
+
+        mode = sys.argv[sys.argv.index("--") + 2 :]
+        if not mode:
+            build(level)
+            clay_review.save()
+        elif mode[0] in ("film", "poster", "quick"):
+            clay_review.render(mode[0])
+        else:
+            raise ValueError("Choose film, poster or quick")
+    else:
+        sheet(build(level), level)
