@@ -39,4 +39,48 @@ for sc in bpy.data.scenes:
                 pt = world_to_camera_view(sc, sc.camera, p)
                 assert 0.01 < pt.x < 0.99 and 0.01 < pt.y < 0.99, (angle, pt)
     print(sc.name, len(meshes), "meshes", round(max(v.z for v in points), 3), "m")
+if level >= 2:
+    for name in (
+        "Skull",
+        "Brows",
+        "Eyes",
+        "Lids",
+        "Mouth",
+        "Ears",
+        "Cropped hair",
+        "Crest",
+        "Emblems",
+    ):
+        assert name in base.objects, name
+    import bmesh
+
+    for relief in ("Emblems", "Mouth", "Brows", "Lids"):
+        bm = bmesh.new()
+        bm.from_mesh(base.objects[relief].data)
+        assert bm.calc_volume(signed=True) > 0, relief
+        bm.free()
+    head = base.objects["Skull"]
+    assert min(v.co.y for v in head.data.vertices) < -0.12
+    assert base.objects["Lids"].dimensions.y > 0.018
+    assert base.objects["Ears"].dimensions.x > 0.19
+    crest = base.objects["Crest"]
+    assert crest.dimensions.x > 0.26 and max(v.co.z for v in crest.data.vertices) > 1.81
+    # Every root centre must be in the volume of the skull or the hair cap.
+    from mathutils.bvhtree import BVHTree
+
+    volumes = [
+        BVHTree.FromObject(base.objects[name], bpy.context.evaluated_depsgraph_get())
+        for name in ("Cropped hair", "Skull")
+    ]
+    roots = crest["Root positions"]
+    assert len(roots) > 20
+    for root in roots:
+        p = Vector(root)
+
+        def inside(tree):
+            co, normal, _, _ = tree.find_nearest(p)
+            return (p - co).dot(normal) <= 0.0001
+
+        assert any(inside(t) for t in volumes), p
+    print(len(roots), "locks rooted")
 print("PASS clay", level)

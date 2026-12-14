@@ -53,7 +53,7 @@ def setup(sc):
 
 def frame(sc, angle, detail=False):
     cam = sc.camera
-    z, span, x, y = (1.675, 0.415, 820, 1040) if detail else (0.925, 2.045, 682, 1360)
+    z, span, x, y = (1.675, 0.428, 970, 1040) if detail else (0.925, 2.045, 682, 1360)
     a = radians(angle)
     cam.location = V((4 * sin(a), -4 * cos(a), z))
     cam.rotation_euler = (
@@ -71,7 +71,12 @@ def build(level):
     sc.name = "02 | Proportions"
     setup(sc)
     forms.body()
-    forms.skull()
+    if level == 1:
+        forms.skull()
+    else:
+        import bust
+
+        bust.build()
     frame(sc, 0)
     return sc
 
