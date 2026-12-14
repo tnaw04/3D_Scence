@@ -1,0 +1,42 @@
+"""Geometry and delivery checks, run in background Blender from the repository root."""
+
+import sys
+from pathlib import Path
+import bpy
+from mathutils import Vector
+from bpy_extras.object_utils import world_to_camera_view
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import clay
+
+level = int(sys.argv[sys.argv.index("--") + 1])
+scene = bpy.context.scene if "--saved" in sys.argv else clay.build(level)
+base = bpy.data.scenes["02 | Proportions"]
+body = base.objects["Foundation"]
+print("Dimensions", body.dimensions, flush=True)
+assert 0.75 < body.dimensions.x < 0.80 and 1.54 < body.dimensions.z < 1.56
+for side, sign in [("L", 1), ("R", -1)]:
+    foot = base.objects["Foot." + side]
+    assert min(abs(v.co.z) for v in foot.data.vertices) < 0.001
+    assert min(v.co.z for v in foot.data.vertices) > -0.001
+    hand = base.objects["Hand." + side]
+    assert min(sign * v.co.x for v in hand.data.vertices) > 0.26
+    assert 0.72 < min(v.co.z for v in hand.data.vertices) < 0.83
+assert len(clay.ANGLES) == 4
+for sc in bpy.data.scenes:
+    meshes = [ob for ob in sc.objects if ob.type == "MESH"]
+    points = [ob.matrix_world @ Vector(v) for ob in meshes for v in ob.bound_box]
+    assert 1.77 < max(v.z for v in points) < 1.89
+    for obj in meshes:
+        assert obj.data.polygons and not obj.data.color_attributes
+        assert len(obj.data.materials) == 1, obj.name
+        diffuse = obj.data.materials[0].diffuse_color[:3]
+        assert max(diffuse) - min(diffuse) < 0.00001
+    if level < 4:
+        for angle in clay.ANGLES:
+            clay.frame(sc, angle)
+            for p in points:
+                pt = world_to_camera_view(sc, sc.camera, p)
+                assert 0.01 < pt.x < 0.99 and 0.01 < pt.y < 0.99, (angle, pt)
+    print(sc.name, len(meshes), "meshes", round(max(v.z for v in points), 3), "m")
+print("PASS clay", level)

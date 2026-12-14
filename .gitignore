@@ -18,3 +18,5 @@ media/*
 !docs/sukuna/*.jpg
 !Sukuna.blend
 !Sukuna-360.mp4
+
+!docs/clay/*.jpg
