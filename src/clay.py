@@ -62,7 +62,7 @@ def frame(sc, angle, detail=False):
     cam.data.ortho_scale = span
     sc.render.resolution_x = x
     sc.render.resolution_y = y
-    bpy.context.view_layer.update()
+    sc.view_layers[0].update()
 
 
 def build(level):
@@ -77,6 +77,17 @@ def build(level):
         import bust
 
         bust.build()
+    if level >= 3:
+        import tailor
+
+        plain = sc
+        sc = bpy.data.scenes.new("01 | Uniform")
+        bpy.context.window.scene = sc
+        setup(sc)
+        for obj in plain.objects:
+            if obj.type == "MESH" and not obj.name.startswith(("Foot.", "Foundation")):
+                sc.collection.objects.link(obj)
+        tailor.dress()
     frame(sc, 0)
     return sc
 

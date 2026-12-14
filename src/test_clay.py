@@ -83,4 +83,27 @@ if level >= 2:
 
         assert any(inside(t) for t in volumes), p
     print(len(roots), "locks rooted")
+if level >= 3:
+    assert len(bpy.data.scenes) == 2 and scene.name == "01 | Uniform"
+    assert "Foundation" not in scene.objects and "Jacket" not in base.objects
+    for name in ("Hand.L", "Hand.R", "Skull", "Brows", "Emblems", "Crest"):
+        assert base.objects[name] == scene.objects[name]
+    for name in (
+        "Jacket",
+        "Cowl",
+        "Hood",
+        "Trousers",
+        "Sleeve.L",
+        "Sleeve.R",
+        "Boot.L",
+        "Boot.R",
+        "Throat",
+    ):
+        assert scene.objects[name].type == "MESH"
+    for side in ("L", "R"):
+        points = scene.objects["Boot." + side].data.vertices
+        assert abs(min(v.co.z for v in points)) < 0.0001
+    assert scene.objects["Cowl"].dimensions.x > 0.3
+    assert scene.objects["Jacket"].dimensions.x > 0.41
+    print("PASS separate suit, shared head and hands")
 print("PASS clay", level)

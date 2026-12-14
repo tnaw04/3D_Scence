@@ -59,7 +59,7 @@ def fuse(ob, pitch, rounds):
     mod.iterations = rounds
     mod.factor = 0.92
     bpy.ops.object.modifier_apply(modifier=mod.name)
-    if ob.name == "Foundation":
+    if ob.name in ("Foundation", "Trousers"):
         zones = ob.vertex_groups.new(name="Blend")
         # Soften the surface where the sleeves and hip volumes merge.
         for vert in ob.data.vertices:
@@ -68,11 +68,13 @@ def fuse(ob, pitch, rounds):
                 exp(-(((z - 906) / 95) ** 2)),
                 exp(-(((z - 1380) / 100) ** 2)) * min(1, abs(x) / 140),
             )
+            if ob.name == "Trousers":
+                w = exp(-(((z - 857) / 89) ** 2) - (x / 146) ** 4)
             if w > 0.02:
                 zones.add([vert.index], w, "REPLACE")
         blend = ob.modifiers.new("Tailor", "SMOOTH")
         blend.vertex_group = zones.name
-        blend.iterations = 74
+        blend.iterations = 180 if ob.name == "Trousers" else 74
         blend.factor = 0.93
         bpy.ops.object.modifier_apply(modifier=blend.name)
         ob.vertex_groups.remove(ob.vertex_groups["Blend"])
